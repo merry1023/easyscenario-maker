@@ -4,11 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シナリオ資料室</title>
-<style>
-  body { margin:0; min-height:100vh; display:grid; place-items:center;
-         background:#111; color:#fff; font-family:sans-serif; }
-  h1 { border-bottom:4px solid #ffd54a; padding-bottom:8px; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
-<body><h1>シナリオ資料室（準備中）</h1></body>
+<body>
+<header><h1 class="logo">シナリオ資料室</h1></header>
+<nav id="nav">
+<button data-t="wiki" class="on">設定資料</button>
+<button data-t="chap">章・シナリオ</button>
+<button data-t="idea">アイデア箱</button>
+<button data-t="out">Claude用出力</button>
+</nav>
+<main>
+<section id="wiki">
+<input id="q" type="search" placeholder="検索（名前・本文・タグ）">
+<div id="cats" class="chips"></div>
+<div id="list" class="grid"></div>
+</section>
+<section id="chap" hidden><div id="chlist" class="grid"></div></section>
+<section id="idea" hidden>
+<div class="row"><input id="it" placeholder="アイデアを入力"><select id="ik"><option>キャラ</option><option>世界観</option><option>シナリオ</option><option>その他</option></select><button id="add" class="btn">追加</button></div>
+<div id="ilist"></div>
+</section>
+<section id="out" hidden>
+<p>設定資料・章・採用済みアイデアをまとめたテキストです。Claudeに貼ると状況を共有できます。</p>
+<button id="copy" class="btn">コピー</button>
+<textarea id="md" readonly></textarea>
+</section>
+</main>
+<dialog id="dlg"><div id="dlgb"></div><p><button id="close" class="btn">閉じる</button></p></dialog>
+<script src="app.js"></script>
+</body>
 </html>
