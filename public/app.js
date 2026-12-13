@@ -3,7 +3,7 @@ const CATS=['キャラ','世界観','舞台','設定','その他'],CF=['年齢',
 let E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
 try{I=JSON.parse(localStorage.getItem('ideas')||'[]')}catch{}
 const sv=()=>{try{localStorage.setItem('db',JSON.stringify({E,C,V,I}))}catch{}};
-const all=()=>{V.forEach((v,i)=>{if(v.r==null)v.r=i+1});wiki();chap();tl();ideas()},done=()=>{sv();all();$('#dlg').close()};
+const all=()=>{V.forEach((v,i)=>{if(v.r==null)v.r=i+1});wiki();chap();tl();ideas();ov()},done=()=>{sv();all();$('#dlg').close()};
 const link=t=>t.split(/(\[\[.+?\]\])/).map(p=>{const m=p.match(/^\[\[(.+)\]\]$/);return m?(E.some(e=>e.name===m[1])?`<a href="#" data-e="${esc(m[1])}">${esc(m[1])}</a>`:esc(m[1])):esc(p)}).join('').replace(/\n/g,'<br>');
 function form(h,F,ok,del){OK=ok;DEL=del;const k=(F.find(f=>f.k==='cat')||{}).v;
  $('#dlgb').innerHTML=`<h2>${h}</h2>`+F.map(f=>`<label${f.c?' class="cf"':''}${f.c&&k!=='キャラ'?' hidden':''}>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.a?`<textarea name="${f.k}">${esc(f.v)}</textarea>`:`<input name="${f.k}" value="${esc(f.v)}">`}</label>`).join('')+`<p><button class="btn" id="ok">保存</button> ${del?'<button class="btn dn" id="del">削除</button>':''}</p>`;
@@ -57,7 +57,7 @@ document.addEventListener('click',ev=>{const t=ev.target,q=s=>t.closest(s),a=q('
  else if(g)editV(undefined,+g.dataset.g);
  else if(h)editC(+h.dataset.h);
  else if(d){I.splice(+d.dataset.d,1);sv();ideas()}
- else if(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===n));['wiki','chap','tm','idea','out'].forEach(s=>$('#'+s).hidden=s!==n.dataset.t)}
+ else if(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===n));['ov','wiki','chap','tm','idea','out'].forEach(s=>$('#'+s).hidden=s!==n.dataset.t)}
  else switch(t.id){
   case'close':$('#dlg').close();break;
   case'ok':OK(data());break;
@@ -96,3 +96,26 @@ document.addEventListener('click',ev=>{const t=ev.target,g=t.closest('[data-tg]'
  else if(t.closest('[data-rm]')){tg='';wiki()}
  else if(t.id==='vt'){dense=!dense;wiki()}});
 $('#fs').onchange=e=>{stt=e.target.value;wiki()};$('#fc').onchange=e=>{ch=e.target.value;wiki()};$('#fo').onchange=e=>{so=e.target.value;wiki()};
+
+let gc='キャラ';
+const goW=()=>{document.querySelector('#nav button[data-t=wiki]').click();ch='すべて';tg='';$('#q').value='';wiki()};
+function ov(){const cs=[...new Set(E.map(e=>e.cat))],ss=['作中','設定あり','検討中','未回収','回収済み','未確定'],nm=new Set(E.map(e=>e.name)),deg={};
+ const lk=e=>[...new Set([...((e.text||'')+(e.past||'')).matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1]))].filter(n=>n!==e.name&&nm.has(n));
+ E.forEach(e=>lk(e).forEach(n=>{deg[n]=(deg[n]||0)+1;deg[e.name]=(deg[e.name]||0)+1}));
+ const row=(e,x)=>`<div class="wr" data-go="${esc(e.name)}"><b>${esc(e.name)}</b>${x}</div>`,
+  un=E.filter(e=>st(e)==='未回収'),top=[...E].sort((a,b)=>(deg[b.name]||0)-(deg[a.name]||0)).slice(0,10);
+ const N=E.filter(e=>e.cat===gc),ns=new Set(N.map(e=>e.name)),pos={},W=900,H=560,cx=450,cy=280,R=200;
+ N.forEach((e,i)=>{const a=i/N.length*2*Math.PI-Math.PI/2;pos[e.name]=[cx+R*Math.cos(a),cy+R*Math.sin(a),Math.cos(a)]});
+ const seen=new Set();let ln='';
+ N.forEach(e=>lk(e).filter(n=>ns.has(n)).forEach(n=>{const k=[e.name,n].sort().join('|');if(seen.has(k))return;seen.add(k);const a=pos[e.name],b=pos[n];ln+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}));
+ const nd=N.map(e=>{const[x,y,c]=pos[e.name],d=lk(e).filter(n=>ns.has(n)).length+N.filter(o=>lk(o).includes(e.name)).length;return`<g data-go="${esc(e.name)}"><circle cx="${x}" cy="${y}" r="${5+Math.min(d,8)}"/><text x="${x+(R+0>0?(c>.15?14:c<-.15?-14:0):0)+Math.min(d,8)*(c>.15?1:c<-.15?-1:0)}" y="${y+(Math.abs(c)<=.15?(y<cy?-14:22):4)}" text-anchor="${c>.15?'start':c<-.15?'end':'middle'}">${esc(e.name)}</text></g>`}).join('');
+ $('#ovb').innerHTML=`<h3>種類ごとの件数</h3><div class="stats">${cs.map(c=>`<div class="stat" data-oc="${esc(c)}"><b>${E.filter(e=>e.cat===c).length}</b>${esc(c)}</div>`).join('')}</div>
+<h3>状態ごとの件数</h3><div class="stats">${ss.map(x=>`<div class="stat s-${x}" data-os="${x}"><b>${E.filter(e=>st(e)===x).length}</b>${x}</div>`).join('')}</div>
+<div class="cols"><div><h3>未回収の伏線（${un.length}）</h3>${un.map(e=>row(e,`<small>${esc((e.text||'').replace(/\[\[|\]\]/g,'').slice(0,30))}</small>`)).join('')||'<p class="hint">なし</p>'}</div>
+<div><h3>つながりの多い項目 TOP10</h3>${top.map(e=>row(e,`<small>${deg[e.name]||0}件とリンク</small>`)).join('')}</div></div>
+<h3>つながりの図 <select id="gsel">${cs.map(c=>`<option${c===gc?' selected':''}>${esc(c)}</option>`).join('')}</select></h3>
+<p class="hint">本文中の [[名前]] のリンクで、同じ種類の項目どうしを線で結んでいます。丸が大きいほどつながりが多く、クリックすると詳細が開きます。</p>
+${N.length?`<svg id="gr" viewBox="0 0 ${W} ${H}">${ln}${nd}</svg>`:'<p class="hint">この種類の項目はありません</p>'}`}
+document.addEventListener('click',ev=>{const t=ev.target,o=t.closest('[data-oc]'),q=t.closest('[data-os]'),g=t.closest('#ovb [data-go]');
+ if(o){cat=o.dataset.oc;stt='すべて';goW()}else if(q){stt=q.dataset.os;cat='すべて';goW()}else if(g){cat='すべて';stt='すべて';goW();show(g.dataset.go)}});
+document.addEventListener('change',ev=>{if(ev.target.id==='gsel'){gc=ev.target.value;ov()}});

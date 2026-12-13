@@ -61,3 +61,7 @@ details.g>summary{cursor:pointer;font-weight:800;color:var(--ac);padding:6px 0;b
 .wr small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#aaa;font-weight:400}
 .bd{flex:none;font-size:11px;padding:0 7px;border-radius:99px;border:1px solid;line-height:1.6}
 .s-未回収{color:#ff7b7b}.s-回収済み{color:#6fe3a3}.s-未確定,.s-検討中{color:#ffc64a}.s-設定あり{color:#8fb4ff}.s-作中{color:#aaa}
+#ovb h3{margin:20px 0 8px;color:var(--ac)}
+.stats{display:flex;flex-wrap:wrap;gap:8px}.stat{background:var(--pn);border:2px solid #fff;border-radius:8px;padding:6px 16px;cursor:pointer;text-align:center;min-width:76px}.stat:hover{border-color:var(--ac)}.stat b{display:block;font-size:26px;line-height:1.2}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+#gr{width:100%;max-height:75vh;background:var(--pn);border:2px solid #fff;border-radius:8px}#gr g{cursor:pointer}#gr text{fill:#fff;font-size:13px}#gr line{stroke:#9a9aae;stroke-width:1.2;opacity:.55}#gr circle{fill:var(--ac)}#gr g:hover circle{fill:var(--pk)}
