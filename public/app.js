@@ -9,14 +9,26 @@ function form(h,F,ok,del){OK=ok;DEL=del;const k=(F.find(f=>f.k==='cat')||{}).v;
  $('#dlgb').innerHTML=`<h2>${h}</h2>`+F.map(f=>`<label${f.c?' class="cf"':''}${f.c&&k!=='キャラ'?' hidden':''}>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.a?`<textarea name="${f.k}">${esc(f.v)}</textarea>`:`<input name="${f.k}" value="${esc(f.v)}">`}</label>`).join('')+`<p><button class="btn" id="ok">保存</button> ${del?'<button class="btn dn" id="del">削除</button>':''}</p>`;
  if(!$('#dlg').open)$('#dlg').showModal()}
 const data=()=>Object.fromEntries([...$('#dlgb').querySelectorAll('[name]')].map(e=>[e.name,e.value]));
+let stt='すべて',ch='すべて',tg='',so='登録順',dense=true,cur='';
+const st=e=>{const t=e.tags||[];for(const k of['未回収','回収済み','未確定'])if(t.includes(k))return k;if(t.includes('検討中')||/（検討中|【検討中/.test(e.text||''))return'検討中';return(e.text||'').includes('（設定')?'設定あり':'作中'},chs=e=>(e.tags||[]).filter(t=>/^(第.+話|閑話.*)$/.test(t)),wide=()=>matchMedia('(min-width:800px)').matches&&!$('#wiki').hidden;
 function wiki(){const k=$('#q').value.toLowerCase();
- $('#cats').innerHTML=['すべて',...new Set(E.map(e=>e.cat))].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}</button>`).join('');
- const L=E.filter(e=>(cat==='すべて'||e.cat===cat)&&(e.name+e.text+(e.tags||[]).join()).toLowerCase().includes(k));
- $('#list').innerHTML=L.map(e=>`<article class="card" data-e="${esc(e.name)}"><small>${esc(e.cat)}${e.f?.性別?'・'+esc(e.f.性別):''}</small><h3>${esc(e.name)}</h3><p>${esc((e.text||e.f?.性格||'').replace(/\[\[|\]\]/g,'').slice(0,50))}</p></article>`).join('')||'<p>該当なし</p>'}
+ $('#cats').innerHTML=['すべて',...new Set(E.map(e=>e.cat))].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}${c==='すべて'?'':'('+E.filter(e=>e.cat===c).length+')'}</button>`).join('');
+ const CH=[...new Set(E.flatMap(chs))];
+ $('#fc').innerHTML=['すべて',...CH].map(x=>`<option${x===ch?' selected':''}>${esc(x)}</option>`).join('');
+ $('#fs').innerHTML=['すべて','作中','設定あり','検討中','未回収','回収済み','未確定'].map(x=>`<option${x===stt?' selected':''}>${esc(x)}</option>`).join('');
+ let L=E.filter(e=>(cat==='すべて'||e.cat===cat)&&(stt==='すべて'||st(e)===stt)&&(ch==='すべて'||chs(e).includes(ch))&&(!tg||(e.tags||[]).includes(tg))&&(e.name+e.text+(e.tags||[]).join()).toLowerCase().includes(k));
+ if(so==='名前順')L=[...L].sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+ const sm=e=>esc((e.text||e.f?.性格||'').replace(/\[\[|\]\]/g,'').slice(dense?0:0,dense?36:50)),bd=e=>`<span class="bd s-${st(e)}">${st(e)}</span>`;
+ const item=e=>dense?`<div class="wr${e.name===cur?' sel':''}" data-e="${esc(e.name)}"><b>${esc(e.name)}</b>${bd(e)}<small>${sm(e)}</small></div>`:`<article class="card" data-e="${esc(e.name)}"><small>${esc(e.cat)}${e.f?.性別?'・'+esc(e.f.性別):''}</small> ${bd(e)}<h3>${esc(e.name)}</h3><p>${sm(e)}</p></article>`;
+ const gs=[...new Set(L.map(e=>e.cat))];
+ $('#wcount').innerHTML=`${L.length}件 / 全${E.length}件${tg?` ・タグ <button class="btn" data-rm="1">#${esc(tg)} ✕</button>`:''}`;
+ $('#list').innerHTML=L.length?gs.map(g=>{const m=L.filter(e=>e.cat===g);return`<details class="g" open><summary>${esc(g)}（${m.length}）</summary>${dense?m.map(item).join(''):'<div class="grid">'+m.map(item).join('')+'</div>'}</details>`}).join(''):'<p>該当なし。条件をゆるめてください。</p>';
+ $('#vt').textContent=dense?'カード表示にする':'一覧表示にする';
+ if(cur&&E.some(e=>e.name===cur)&&wide())show(cur);else if(!E.some(e=>e.name===cur)){cur='';$('#pane').innerHTML='<p class="hint">左の一覧から項目を選ぶと、ここに詳細が出ます。</p>'}}
 function show(n){const e=E.find(x=>x.name===n);if(!e)return;const b=E.filter(x=>x!==e&&(x.text||'').includes(`[[${n}]]`));
  const f=Object.entries(e.f||{}).filter(([,v])=>v).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
- $('#dlgb').innerHTML=`<small>${esc(e.cat)}</small><h2>${esc(e.name)}</h2>${f?`<dl>${f}</dl>`:''}<p>${link(e.text||'')}</p>${e.past?`<h3>過去設定</h3><p>${link(e.past)}</p>`:''}<p>${(e.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</p>${b.length?'<p>関連：'+b.map(x=>`<a href="#" data-e="${esc(x.name)}">${esc(x.name)}</a>`).join(' ')+'</p>':''}<p><button class="btn" data-x="${esc(n)}">編集</button></p>`;
- if(!$('#dlg').open)$('#dlg').showModal()}
+ const h=`<small>${esc(e.cat)}</small><h2>${esc(e.name)}</h2>${f?`<dl>${f}</dl>`:''}<p>${link(e.text||'')}</p>${e.past?`<h3>過去設定</h3><p>${link(e.past)}</p>`:''}<p>${(e.tags||[]).map(t=>`<a href="#" class="tag" data-tg="${esc(t)}">#${esc(t)}</a>`).join('')}</p>${b.length?'<p>関連：'+b.map(x=>`<a href="#" data-e="${esc(x.name)}">${esc(x.name)}</a>`).join(' ')+'</p>':''}<p><button class="btn" data-x="${esc(n)}">編集</button></p>`;
+ if(wide()){cur=n;$('#pane').innerHTML=`<span class="bd s-${st(e)}">${st(e)}</span> `+h;document.querySelectorAll('.wr').forEach(r=>r.classList.toggle('sel',r.dataset.e===n))}else{$('#dlgb').innerHTML=h;if(!$('#dlg').open)$('#dlg').showModal()}}
 function editE(n){const e=E.find(x=>x.name===n)||{cat:'キャラ'};
  form(n?'項目を編集':'項目を追加',[{k:'name',l:'名前',v:e.name},{k:'cat',l:'カテゴリ',o:[...new Set([...CATS,e.cat])],v:e.cat},{k:'tags',l:'タグ（カンマ区切り）',v:(e.tags||[]).join(',')},{k:'text',l:'概要・説明（[[名前]]でリンク）',a:1,v:e.text},{k:'性別',l:'性別',o:['','男性','女性','その他','不明'],v:e.f?.性別,c:1},...CF.map(k=>({k,l:k,v:e.f?.[k],c:1})),{k:'past',l:'過去設定',a:1,v:e.past,c:1}],
  d=>{const o={name:d.name.trim(),cat:d.cat,tags:d.tags.split(/[,、\s]+/).filter(Boolean),text:d.text};if(!o.name||E.some(x=>x.name===o.name&&x.name!==n))return;
@@ -78,3 +90,9 @@ function checkBase(force){return fetch('data/db.json',{cache:'no-store'}).then(r
 let db=null;try{db=JSON.parse(localStorage.getItem('db'))}catch{}
 if(db)load(db);
 all();checkBase();
+
+document.addEventListener('click',ev=>{const t=ev.target,g=t.closest('[data-tg]');
+ if(g){ev.preventDefault();tg=g.dataset.tg;if($('#dlg').open)$('#dlg').close();wiki()}
+ else if(t.closest('[data-rm]')){tg='';wiki()}
+ else if(t.id==='vt'){dense=!dense;wiki()}});
+$('#fs').onchange=e=>{stt=e.target.value;wiki()};$('#fc').onchange=e=>{ch=e.target.value;wiki()};$('#fo').onchange=e=>{so=e.target.value;wiki()};

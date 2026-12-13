@@ -17,10 +17,10 @@
 </nav>
 <main>
 <section id="wiki">
-<button id="newE" class="btn">＋ 項目を追加</button>
-<input id="q" type="search" placeholder="検索（名前・本文・タグ）">
-<div id="cats" class="chips"></div>
-<div id="list" class="grid"></div>
+<p class="hint">登場人物・用語・伏線などの設定メモ。左の一覧から選ぶと右に詳細が出ます。状態：作中＝本編で描写済み／設定あり＝作中未公開の設定を含む／検討中・未確定＝まだ決まっていない案。</p>
+<div id="wbar"><button id="newE" class="btn">＋ 項目を追加</button><input id="q" type="search" placeholder="検索（名前・本文・タグ）"><select id="fs" title="状態"></select><select id="fc" title="登場話"></select><select id="fo" title="並び順"><option>登録順</option><option>名前順</option></select><button id="vt" class="btn"></button></div>
+<div id="cats" class="chips"></div><div id="wcount"></div>
+<div id="wmain"><div id="list"></div><aside id="pane"><p class="hint">左の一覧から項目を選ぶと、ここに詳細が出ます。</p></aside></div>
 </section>
 <section id="chap" hidden><button id="newC" class="btn">＋ 章を追加</button><div id="chlist" class="grid"></div></section>
 <section id="tm" hidden><p>行の空き部分をクリックでイベント追加／左の「＋」で下に空行を挿入／イベントをドラッグして移動。下へスクロールすると行が増えます。</p><div id="tlist"></div></section>

@@ -9,7 +9,7 @@ header{padding:28px 20px 22px;overflow:hidden}
 nav{display:flex;background:var(--ac);border-block:4px solid var(--fg)}
 nav button{flex:1;padding:14px 6px;border:0;background:none;color:#111;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
 nav .on{background:#111;color:var(--ac)}
-main{max-width:980px;margin:0 auto;padding:20px}
+main{max-width:1280px;margin:0 auto;padding:20px}
 input,select,textarea{background:var(--pn);color:var(--fg);border:2px solid var(--fg);border-radius:6px;padding:10px;font:inherit}
 #q{width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -50,3 +50,14 @@ dd{margin:0}
 .rc{flex:1;display:flex;flex-wrap:wrap;gap:8px;padding:6px 10px;cursor:copy}
 .rc:hover,.rc.over{background:#ffd54a33}
 .ev{padding:6px 10px;cursor:grab;box-shadow:3px 3px 0 var(--pk)}
+#wbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#wbar #q{flex:1;min-width:200px;width:auto}#wbar select{padding:8px}
+#wcount,.hint{color:#bbb;font-size:14px;margin:4px 0}
+#wmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+#pane{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:var(--pn);border:2px solid var(--ac);border-radius:8px;padding:14px}
+@media(max-width:799px){#wmain{display:block}#pane{display:none}}
+details.g>summary{cursor:pointer;font-weight:800;color:var(--ac);padding:6px 0;border-bottom:2px solid var(--ac)}
+.wr{display:flex;gap:8px;align-items:baseline;padding:3px 6px;border-bottom:1px solid #444;cursor:pointer;overflow:hidden;white-space:nowrap}
+.wr:hover{background:#ffffff14}.wr.sel{background:#ffd54a33}
+.wr small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#aaa;font-weight:400}
+.bd{flex:none;font-size:11px;padding:0 7px;border-radius:99px;border:1px solid;line-height:1.6}
+.s-未回収{color:#ff7b7b}.s-回収済み{color:#6fe3a3}.s-未確定,.s-検討中{color:#ffc64a}.s-設定あり{color:#8fb4ff}.s-作中{color:#aaa}
