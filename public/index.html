@@ -11,24 +11,27 @@
 <nav id="nav">
 <button data-t="wiki" class="on">設定資料</button>
 <button data-t="chap">章・シナリオ</button>
+<button data-t="tm">年表</button>
 <button data-t="idea">アイデア箱</button>
 <button data-t="out">Claude用出力</button>
 </nav>
 <main>
 <section id="wiki">
+<button id="newE" class="btn">＋ 項目を追加</button>
 <input id="q" type="search" placeholder="検索（名前・本文・タグ）">
 <div id="cats" class="chips"></div>
 <div id="list" class="grid"></div>
 </section>
-<section id="chap" hidden><div id="chlist" class="grid"></div></section>
+<section id="chap" hidden><button id="newC" class="btn">＋ 章を追加</button><div id="chlist" class="grid"></div></section>
+<section id="tm" hidden><p>線上の「＋」をクリックすると、その位置にイベントを挿入できます。</p><div id="tlist"></div></section>
 <section id="idea" hidden>
 <div class="row"><input id="it" placeholder="アイデアを入力"><select id="ik"><option>キャラ</option><option>世界観</option><option>シナリオ</option><option>その他</option></select><button id="add" class="btn">追加</button></div>
 <div id="ilist"></div>
 </section>
 <section id="out" hidden>
-<p>設定資料・章・採用済みアイデアをまとめたテキストです。Claudeに貼ると状況を共有できます。</p>
-<button id="copy" class="btn">コピー</button>
-<textarea id="md" readonly></textarea>
+<p>Claudeに貼る用のテキストと、データのバックアップ／移行用JSONです（データはこのブラウザに保存されます）。</p>
+<button id="showmd" class="btn">テキスト表示</button> <button id="showjs" class="btn">JSON書き出し</button> <button id="loadjs" class="btn">JSON読み込み</button> <button id="copy" class="btn">コピー</button>
+<textarea id="md"></textarea>
 </section>
 </main>
 <dialog id="dlg"><div id="dlgb"></div><p><button id="close" class="btn">閉じる</button></p></dialog>

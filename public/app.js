@@ -1,26 +1,63 @@
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let E=[],C=[],cat='すべて',I=[];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CATS=['キャラ','世界観','舞台','設定','その他'],CF=['年齢','性格','一人称','口調','外見'];
+let E=[],C=[],V=[],I=[],cat='すべて',OK,DEL;
 try{I=JSON.parse(localStorage.getItem('ideas')||'[]')}catch{}
-const save=()=>{try{localStorage.setItem('ideas',JSON.stringify(I))}catch{}};
+const sv=()=>{try{localStorage.setItem('db',JSON.stringify({E,C,V,I}))}catch{}};
+const all=()=>{wiki();chap();tl();ideas()},done=()=>{sv();all();$('#dlg').close()};
 const link=t=>t.split(/(\[\[.+?\]\])/).map(p=>{const m=p.match(/^\[\[(.+)\]\]$/);return m?(E.some(e=>e.name===m[1])?`<a href="#" data-e="${esc(m[1])}">${esc(m[1])}</a>`:esc(m[1])):esc(p)}).join('').replace(/\n/g,'<br>');
+function form(h,F,ok,del){OK=ok;DEL=del;const k=(F.find(f=>f.k==='cat')||{}).v;
+ $('#dlgb').innerHTML=`<h2>${h}</h2>`+F.map(f=>`<label${f.c?' class="cf"':''}${f.c&&k!=='キャラ'?' hidden':''}>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.a?`<textarea name="${f.k}">${esc(f.v)}</textarea>`:`<input name="${f.k}" value="${esc(f.v)}">`}</label>`).join('')+`<p><button class="btn" id="ok">保存</button> ${del?'<button class="btn dn" id="del">削除</button>':''}</p>`;
+ if(!$('#dlg').open)$('#dlg').showModal()}
+const data=()=>Object.fromEntries([...$('#dlgb').querySelectorAll('[name]')].map(e=>[e.name,e.value]));
 function wiki(){const k=$('#q').value.toLowerCase();
  $('#cats').innerHTML=['すべて',...new Set(E.map(e=>e.cat))].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}</button>`).join('');
  const L=E.filter(e=>(cat==='すべて'||e.cat===cat)&&(e.name+e.text+(e.tags||[]).join()).toLowerCase().includes(k));
- $('#list').innerHTML=L.map(e=>`<article class="card" data-e="${esc(e.name)}"><small>${esc(e.cat)}</small><h3>${esc(e.name)}</h3><p>${esc(e.text.replace(/\[\[|\]\]/g,'').slice(0,50))}…</p></article>`).join('')||'<p>該当なし</p>'}
-function chap(){$('#chlist').innerHTML=C.map(c=>`<article class="card ch"><small>第${c.no}話</small> <span class="st">${esc(c.status)}</span><h3>${esc(c.title||'（タイトル未定）')}</h3><p>${link(c.summary||'（あらすじ未記入）')}</p>${(c.endings||[]).length?'<ul>'+c.endings.map(x=>`<li>${link(x)}</li>`).join('')+'</ul>':''}</article>`).join('')}
-function ideas(){$('#ilist').innerHTML=I.map((i,n)=>`<div class="idea"><small>${esc(i.k)}</small><span>${esc(i.t)}</span><select data-s="${n}">${['検討中','採用','保留','ボツ'].map(s=>`<option${s===i.s?' selected':''}>${s}</option>`).join('')}</select><button class="btn" data-d="${n}">削除</button></div>`).join('')||'<p>まだありません</p>';md()}
-function md(){$('#md').value='# 設定資料\n'+E.map(e=>`## ${e.name}（${e.cat}）\n${e.text}`).join('\n\n')+'\n\n# 章\n'+C.map(c=>`## 第${c.no}話 ${c.title||''}［${c.status}］\n${c.summary||''}${(c.endings||[]).map(x=>'\n- '+x).join('')}`).join('\n\n')+'\n\n# 採用アイデア\n'+I.filter(i=>i.s==='採用').map(i=>`- (${i.k}) ${i.t}`).join('\n')}
-function show(n){const e=E.find(x=>x.name===n);if(!e)return;const b=E.filter(x=>x!==e&&x.text.includes(`[[${n}]]`));
- $('#dlgb').innerHTML=`<small>${esc(e.cat)}</small><h2>${esc(e.name)}</h2><p>${link(e.text)}</p><p>${(e.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</p>${b.length?'<p>関連：'+b.map(x=>`<a href="#" data-e="${esc(x.name)}">${esc(x.name)}</a>`).join(' ')+'</p>':''}`;
+ $('#list').innerHTML=L.map(e=>`<article class="card" data-e="${esc(e.name)}"><small>${esc(e.cat)}${e.f?.性別?'・'+esc(e.f.性別):''}</small><h3>${esc(e.name)}</h3><p>${esc((e.text||e.f?.性格||'').replace(/\[\[|\]\]/g,'').slice(0,50))}</p></article>`).join('')||'<p>該当なし</p>'}
+function show(n){const e=E.find(x=>x.name===n);if(!e)return;const b=E.filter(x=>x!==e&&(x.text||'').includes(`[[${n}]]`));
+ const f=Object.entries(e.f||{}).filter(([,v])=>v).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+ $('#dlgb').innerHTML=`<small>${esc(e.cat)}</small><h2>${esc(e.name)}</h2>${f?`<dl>${f}</dl>`:''}<p>${link(e.text||'')}</p>${e.past?`<h3>過去設定</h3><p>${link(e.past)}</p>`:''}<p>${(e.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</p>${b.length?'<p>関連：'+b.map(x=>`<a href="#" data-e="${esc(x.name)}">${esc(x.name)}</a>`).join(' ')+'</p>':''}<p><button class="btn" data-x="${esc(n)}">編集</button></p>`;
  if(!$('#dlg').open)$('#dlg').showModal()}
-document.addEventListener('click',ev=>{const t=ev.target,a=t.closest('[data-e]'),c=t.closest('[data-c]'),d=t.closest('[data-d]'),n=t.closest('#nav button');
+function editE(n){const e=E.find(x=>x.name===n)||{cat:'キャラ'};
+ form(n?'項目を編集':'項目を追加',[{k:'name',l:'名前',v:e.name},{k:'cat',l:'カテゴリ',o:[...new Set([...CATS,e.cat])],v:e.cat},{k:'tags',l:'タグ（カンマ区切り）',v:(e.tags||[]).join(',')},{k:'text',l:'概要・説明（[[名前]]でリンク）',a:1,v:e.text},{k:'性別',l:'性別',o:['','男性','女性','その他','不明'],v:e.f?.性別,c:1},...CF.map(k=>({k,l:k,v:e.f?.[k],c:1})),{k:'past',l:'過去設定',a:1,v:e.past,c:1}],
+ d=>{const o={name:d.name.trim(),cat:d.cat,tags:d.tags.split(/[,、\s]+/).filter(Boolean),text:d.text};if(!o.name||E.some(x=>x.name===o.name&&x.name!==n))return;
+  if(d.cat==='キャラ'){o.f=Object.fromEntries(['性別',...CF].map(k=>[k,d[k]]));o.past=d.past}
+  const i=E.findIndex(x=>x.name===n);i<0?E.push(o):E[i]=o;done()},n&&(()=>{E=E.filter(x=>x.name!==n);done()}))}
+function chap(){$('#chlist').innerHTML=C.map((c,i)=>`<article class="card" data-h="${i}"><small>第${c.no}話</small> <span class="st">${esc(c.status)}</span><h3>${esc(c.title||'（タイトル未定）')}</h3><p>${link(c.summary||'（あらすじ未記入）')}</p>${(c.endings||[]).length?'<ul>'+c.endings.map(x=>`<li>${link(x)}</li>`).join('')+'</ul>':''}</article>`).join('')||'<p>まだありません</p>'}
+function editC(i){const c=C[i]||{no:C.length+1,status:'未執筆'};
+ form(C[i]?'章を編集':'章を追加',[{k:'no',l:'話数',v:c.no},{k:'title',l:'タイトル',v:c.title},{k:'status',l:'状態',o:['未執筆','構想中','脚本あり','完成'],v:c.status},{k:'summary',l:'あらすじ',a:1,v:c.summary},{k:'endings',l:'エンディング（1行に1つ）',a:1,v:(c.endings||[]).join('\n')}],
+ d=>{const o={no:+d.no||1,title:d.title,status:d.status,summary:d.summary,endings:d.endings.split('\n').map(s=>s.trim()).filter(Boolean)};C[i]?C[i]=o:C.push(o);C.sort((a,b)=>a.no-b.no);done()},C[i]&&(()=>{C.splice(i,1);done()}))}
+function tl(){const g=i=>`<div class="gap" data-g="${i}">＋ ここにイベントを追加</div>`;
+ $('#tlist').innerHTML='<div class="tl">'+g(0)+V.map((v,i)=>`<div class="ev"><div class="dot"></div><article class="card" data-v="${i}"><small>${esc(v.when)}</small><h3>${esc(v.title)}</h3><p>${link(v.text||'')}</p></article></div>${g(i+1)}`).join('')+'</div>'}
+function editV(i,at){const v=V[i]||{};
+ form(V[i]?'イベントを編集':'イベントを追加',[{k:'when',l:'時期・日付（自由記入）',v:v.when},{k:'title',l:'タイトル',v:v.title},{k:'text',l:'内容（[[名前]]でリンク）',a:1,v:v.text}],
+ d=>{if(!d.title.trim())return;const o={when:d.when,title:d.title,text:d.text};V[i]?V[i]=o:V.splice(at,0,o);done()},V[i]&&(()=>{V.splice(i,1);done()}))}
+function ideas(){$('#ilist').innerHTML=I.map((i,n)=>`<div class="idea"><small>${esc(i.k)}</small><span>${esc(i.t)}</span><select data-s="${n}">${['検討中','採用','保留','ボツ'].map(s=>`<option${s===i.s?' selected':''}>${s}</option>`).join('')}</select><button class="btn" data-d="${n}">削除</button></div>`).join('')||'<p>まだありません</p>';md()}
+function md(){const f=e=>Object.entries(e.f||{}).filter(([,v])=>v).map(([k,v])=>`- ${k}: ${v}\n`).join('');
+ $('#md').value='# 設定資料\n'+E.map(e=>`## ${e.name}（${e.cat}）\n${f(e)}${e.text||''}${e.past?'\n過去設定: '+e.past:''}`).join('\n\n')+'\n\n# 章\n'+C.map(c=>`## 第${c.no}話 ${c.title||''}［${c.status}］\n${c.summary||''}${(c.endings||[]).map(x=>'\n- '+x).join('')}`).join('\n\n')+'\n\n# 年表\n'+V.map((v,i)=>`${i+1}. ${v.when||''} ${v.title}: ${v.text||''}`).join('\n')+'\n\n# 採用アイデア\n'+I.filter(i=>i.s==='採用').map(i=>`- (${i.k}) ${i.t}`).join('\n')}
+document.addEventListener('click',ev=>{const t=ev.target,q=s=>t.closest(s),a=q('[data-e]'),c=q('[data-c]'),d=q('[data-d]'),g=q('[data-g]'),v=q('[data-v]'),h=q('[data-h]'),x=q('[data-x]'),n=q('#nav button');
  if(a){ev.preventDefault();show(a.dataset.e)}
+ else if(x)editE(x.dataset.x);
  else if(c){cat=c.dataset.c;wiki()}
- else if(d){I.splice(+d.dataset.d,1);save();ideas()}
- else if(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===n));['wiki','chap','idea','out'].forEach(s=>$('#'+s).hidden=s!==n.dataset.t)}
- else if(t.id==='close')$('#dlg').close();
- else if(t.id==='add'){const v=$('#it').value.trim();if(v){I.unshift({t:v,k:$('#ik').value,s:'検討中'});$('#it').value='';save();ideas()}}
- else if(t.id==='copy')navigator.clipboard.writeText($('#md').value).then(()=>t.textContent='コピーしました').catch(()=>$('#md').select())});
-document.addEventListener('change',ev=>{const s=ev.target.dataset.s;if(s!==undefined){I[+s].s=ev.target.value;save();md()}});
+ else if(g)editV(undefined,+g.dataset.g);
+ else if(v)editV(+v.dataset.v);
+ else if(h)editC(+h.dataset.h);
+ else if(d){I.splice(+d.dataset.d,1);sv();ideas()}
+ else if(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===n));['wiki','chap','tm','idea','out'].forEach(s=>$('#'+s).hidden=s!==n.dataset.t)}
+ else switch(t.id){
+  case'close':$('#dlg').close();break;
+  case'ok':OK(data());break;
+  case'del':DEL();break;
+  case'newE':editE();break;
+  case'newC':editC();break;
+  case'add':{const v=$('#it').value.trim();if(v){I.unshift({t:v,k:$('#ik').value,s:'検討中'});$('#it').value='';sv();ideas()}break}
+  case'showmd':md();break;
+  case'showjs':$('#md').value=JSON.stringify({E,C,V,I},null,1);break;
+  case'loadjs':try{const o=JSON.parse($('#md').value);[E,C,V,I]=[o.E||[],o.C||[],o.V||[],o.I||[]];sv();all()}catch{t.textContent='読み込み失敗'}break;
+  case'copy':navigator.clipboard.writeText($('#md').value).then(()=>t.textContent='コピーしました').catch(()=>$('#md').select())}});
+document.addEventListener('change',ev=>{const e=ev.target,s=e.dataset.s;
+ if(s!==undefined){I[+s].s=e.value;sv();md()}
+ else if(e.name==='cat')document.querySelectorAll('.cf').forEach(l=>l.hidden=e.value!=='キャラ')});
 $('#q').oninput=wiki;
-Promise.all(['entries','chapters'].map(f=>fetch(`data/${f}.json`).then(r=>r.json()))).then(([e,c])=>{E=e;C=c;wiki();chap();ideas()}).catch(()=>{$('#list').textContent='データの読み込みに失敗しました'});
+let db=null;try{db=JSON.parse(localStorage.getItem('db'))}catch{}
+if(db){[E,C,V,I]=[db.E||[],db.C||[],db.V||[],db.I||[]];all()}
+else fetch('data/db.json').then(r=>r.json()).then(o=>{[E,C,V]=[o.E||[],o.C||[],o.V||[]]}).catch(()=>{}).finally(all);
