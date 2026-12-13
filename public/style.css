@@ -65,3 +65,6 @@ details.g>summary{cursor:pointer;font-weight:800;color:var(--ac);padding:6px 0;b
 .stats{display:flex;flex-wrap:wrap;gap:8px}.stat{background:var(--pn);border:2px solid #fff;border-radius:8px;padding:6px 16px;cursor:pointer;text-align:center;min-width:76px}.stat:hover{border-color:var(--ac)}.stat b{display:block;font-size:26px;line-height:1.2}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
 #gr{width:100%;max-height:75vh;background:var(--pn);border:2px solid #fff;border-radius:8px}#gr g{cursor:pointer}#gr text{fill:#fff;font-size:13px}#gr line{stroke:#9a9aae;stroke-width:1.2;opacity:.55}#gr circle{fill:var(--ac)}#gr g:hover circle{fill:var(--pk)}
+#tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#tbar #tq{flex:1;min-width:180px;width:auto}#tv{margin-top:4px;padding:6px 12px}
+.rn2{flex:none;min-width:2.2em;text-align:right;color:#888}.wh{flex:none!important;color:var(--ac)!important}
+.s-確定{color:#6fe3a3}.s-予定{color:#8fb4ff}.s-本編{color:#aaa}

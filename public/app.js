@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATS=['キャラ','世界観','舞台','設定','その他'],CF=['年齢','性格','一人称','口調','外見'];
-let E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
+let gc='キャラ',tmode='list',E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
 try{I=JSON.parse(localStorage.getItem('ideas')||'[]')}catch{}
 const sv=()=>{try{localStorage.setItem('db',JSON.stringify({E,C,V,I}))}catch{}};
 const all=()=>{V.forEach((v,i)=>{if(v.r==null)v.r=i+1});wiki();chap();tl();ideas();ov()},done=()=>{sv();all();$('#dlg').close()};
@@ -38,7 +38,7 @@ function chap(){$('#chlist').innerHTML=C.map((c,i)=>`<article class="card" data-
 function editC(i){const c=C[i]||{no:C.length+1,status:'未執筆'};
  form(C[i]?'章を編集':'章を追加',[{k:'no',l:'話数',v:c.no},{k:'title',l:'タイトル',v:c.title},{k:'status',l:'状態',o:['未執筆','構想中','脚本あり','完成'],v:c.status},{k:'summary',l:'あらすじ',a:1,v:c.summary},{k:'endings',l:'エンディング（1行に1つ）',a:1,v:(c.endings||[]).join('\n')}],
  d=>{const o={no:+d.no||1,title:d.title,status:d.status,summary:d.summary,endings:d.endings.split('\n').map(s=>s.trim()).filter(Boolean)};C[i]?C[i]=o:C.push(o);C.sort((a,b)=>a.no-b.no);done()},C[i]&&(()=>{C.splice(i,1);done()}))}
-function tl(){const by={};V.forEach((v,i)=>(by[v.r]??=[]).push(i));const mx=Math.max(R,...V.map(v=>v.r+10));let h='';
+function tlg(){const by={};V.forEach((v,i)=>(by[v.r]??=[]).push(i));const mx=Math.max(R,...V.map(v=>v.r+10));let h='';
  for(let r=1;r<=mx;r++)h+=`<div class="tr"><div class="rn"><b>${r}</b><button data-ri="${r}" title="この行の下に空行を挿入">＋</button><button data-rd="${r}" title="空の行を削除"${by[r]?' disabled':''}>−</button></div><div class="rc" data-g="${r}">${(by[r]||[]).map(i=>`<article class="card ev" draggable="true" data-v="${i}"><small>${esc(V[i].when)}</small> <b>${esc(V[i].title)}</b></article>`).join('')}</div></div>`;
  $('#tlist').innerHTML=h}
 function editV(i,at){const v=V[i]||{r:at||1};
@@ -74,7 +74,7 @@ document.addEventListener('change',ev=>{const e=ev.target,s=e.dataset.s;
  if(s!==undefined){I[+s].s=e.value;sv();md()}
  else if(e.name==='cat')document.querySelectorAll('.cf').forEach(l=>l.hidden=e.value!=='キャラ')});
 $('#q').oninput=wiki;
-$('#tlist').onscroll=e=>{const l=e.target;if(l.scrollTop+l.clientHeight>l.scrollHeight-300){R+=40;tl()}};
+$('#tlist').onscroll=e=>{const l=e.target;if(tmode==='graph'&&l.scrollTop+l.clientHeight>l.scrollHeight-300){R+=40;tl()}};
 document.addEventListener('dragstart',ev=>{const c=ev.target.closest('[data-v]');if(c)ev.dataTransfer.setData('text/plain',c.dataset.v)});
 document.addEventListener('dragover',ev=>{const g=ev.target.closest&&ev.target.closest('[data-g]');if(g){ev.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));g.classList.add('over')}});
 document.addEventListener('drop',ev=>{const g=ev.target.closest&&ev.target.closest('[data-g]'),i=ev.dataTransfer.getData('text/plain');if(g&&V[i]){ev.preventDefault();V[+i].r=+g.dataset.g;sv();tl()}});
@@ -97,7 +97,6 @@ document.addEventListener('click',ev=>{const t=ev.target,g=t.closest('[data-tg]'
  else if(t.id==='vt'){dense=!dense;wiki()}});
 $('#fs').onchange=e=>{stt=e.target.value;wiki()};$('#fc').onchange=e=>{ch=e.target.value;wiki()};$('#fo').onchange=e=>{so=e.target.value;wiki()};
 
-let gc='キャラ';
 const goW=()=>{document.querySelector('#nav button[data-t=wiki]').click();ch='すべて';tg='';$('#q').value='';wiki()};
 function ov(){const cs=[...new Set(E.map(e=>e.cat))],ss=['作中','設定あり','検討中','未回収','回収済み','未確定'],nm=new Set(E.map(e=>e.name)),deg={};
  const lk=e=>[...new Set([...((e.text||'')+(e.past||'')).matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1]))].filter(n=>n!==e.name&&nm.has(n));
@@ -119,3 +118,17 @@ ${N.length?`<svg id="gr" viewBox="0 0 ${W} ${H}">${ln}${nd}</svg>`:'<p class="hi
 document.addEventListener('click',ev=>{const t=ev.target,o=t.closest('[data-oc]'),q=t.closest('[data-os]'),g=t.closest('#ovb [data-go]');
  if(o){cat=o.dataset.oc;stt='すべて';goW()}else if(q){stt=q.dataset.os;cat='すべて';goW()}else if(g){cat='すべて';stt='すべて';goW();show(g.dataset.go)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='gsel'){gc=ev.target.value;ov()}});
+
+function vg(v){return /予定|検討中|今後|最終局面/.test(v.when||'')?'今後':/^(第|閑話|転生)/.test(v.when||'')?'本編':'過去'}
+function vs(v){const t=v.text||'';return t.startsWith('【検討')?'検討中':t.startsWith('【予定')?'予定':t.startsWith('【確定')?'確定':'本編'}
+function tl(){$('#tv').textContent=tmode==='list'?'行グラフ表示（並べ替え用）':'一覧表示にする';$('#tbar').hidden=tmode!=='list';
+ $('#tmh').textContent=tmode==='list'?'出来事を時系列の一覧で表示します（過去→本編→今後）。クリックで内容を編集できます。状態：確定＝決定済み／予定＝今後採用する方向／検討中＝案／本編＝作中で描写済み。':'行の空き部分をクリックでイベント追加／左の「＋」で下に空行を挿入／イベントをドラッグして移動。下へスクロールすると行が増えます。';
+ if(tmode==='graph')return tlg();
+ const k=$('#tq').value.toLowerCase(),fg=$('#tg').value,fs=$('#ts').value,
+  L=V.map((v,i)=>({v,i})).filter(({v})=>(fg==='すべて'||vg(v)===fg)&&(fs==='すべて'||vs(v)===fs)&&(v.title+v.text+v.when).toLowerCase().includes(k)).sort((a,b)=>a.v.r-b.v.r),
+  sn=t=>esc((t||'').replace(/【[^】]*】|\[\[|\]\]/g,'').slice(0,60));
+ $('#tlist').innerHTML=`<p class="hint">${L.length}件 / 全${V.length}件</p>`+(['過去','本編','今後'].map(g=>{const m=L.filter(({v})=>vg(v)===g);return m.length?`<details class="g" open><summary>${g}（${m.length}）</summary>${m.map(({v,i})=>`<div class="wr" data-v="${i}"><span class="rn2">${v.r}</span><small class="wh">${esc(v.when)}</small><b>${esc(v.title)}</b><span class="bd s-${vs(v)}">${vs(v)}</span><small>${sn(v.text)}</small></div>`).join('')}</details>`:''}).join('')||'<p>該当なし。条件をゆるめてください。</p>')}
+document.addEventListener('click',ev=>{const t=ev.target;
+ if(t.id==='tv'){tmode=tmode==='list'?'graph':'list';tl()}
+ else if(t.id==='newV')editV(undefined,Math.max(0,...V.map(v=>v.r))+1)});
+['tq','tg','ts'].forEach(i=>$('#'+i).addEventListener('input',tl));tl();

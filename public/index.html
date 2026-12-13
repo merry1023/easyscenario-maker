@@ -25,7 +25,9 @@
 <div id="wmain"><div id="list"></div><aside id="pane"><p class="hint">左の一覧から項目を選ぶと、ここに詳細が出ます。</p></aside></div>
 </section>
 <section id="chap" hidden><button id="newC" class="btn">＋ 章を追加</button><div id="chlist" class="grid"></div></section>
-<section id="tm" hidden><p>行の空き部分をクリックでイベント追加／左の「＋」で下に空行を挿入／イベントをドラッグして移動。下へスクロールすると行が増えます。</p><div id="tlist"></div></section>
+<section id="tm" hidden><p class="hint" id="tmh"></p>
+<div id="tbar"><button id="newV" class="btn">＋ イベントを追加</button><input id="tq" type="search" placeholder="年表を検索"><select id="tg" title="時代"><option>すべて</option><option>過去</option><option>本編</option><option>今後</option></select><select id="ts" title="状態"><option>すべて</option><option>確定</option><option>予定</option><option>検討中</option><option>本編</option></select></div>
+<button id="tv" class="btn"></button><div id="tlist"></div></section>
 <section id="idea" hidden>
 <div class="row"><input id="it" placeholder="アイデアを入力"><select id="ik"><option>キャラ</option><option>世界観</option><option>シナリオ</option><option>その他</option></select><button id="add" class="btn">追加</button></div>
 <div id="ilist"></div>
