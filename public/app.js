@@ -56,6 +56,7 @@ document.addEventListener('click',ev=>{const t=ev.target,q=s=>t.closest(s),a=q('
   case'showmd':md();break;
   case'showjs':$('#md').value=JSON.stringify({E,C,V,I},null,1);break;
   case'loadjs':try{const o=JSON.parse($('#md').value);[E,C,V,I]=[o.E||[],o.C||[],o.V||[],o.I||[]];sv();all()}catch{t.textContent='読み込み失敗'}break;
+  case'chk':checkBase(true);break;
   case'copy':navigator.clipboard.writeText($('#md').value).then(()=>t.textContent='コピーしました').catch(()=>$('#md').select())}});
 document.addEventListener('change',ev=>{const e=ev.target,s=e.dataset.s;
  if(s!==undefined){I[+s].s=e.value;sv();md()}
@@ -66,6 +67,14 @@ document.addEventListener('dragstart',ev=>{const c=ev.target.closest('[data-v]')
 document.addEventListener('dragover',ev=>{const g=ev.target.closest&&ev.target.closest('[data-g]');if(g){ev.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));g.classList.add('over')}});
 document.addEventListener('drop',ev=>{const g=ev.target.closest&&ev.target.closest('[data-g]'),i=ev.dataTransfer.getData('text/plain');if(g&&V[i]){ev.preventDefault();V[+i].r=+g.dataset.g;sv();tl()}});
 document.addEventListener('dragend',()=>document.querySelectorAll('.over').forEach(x=>x.classList.remove('over')));
+const ls=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)},load=o=>{[E,C,V,I]=[o.E||[],o.C||[],o.V||[],o.I||[]]};
+function ask(o,h){$('#dlgb').innerHTML='<h2>基本データが更新されています</h2><p>大元のデータ（data/db.json）が変更されています。どちらを使いますか？</p><p>・新しい基本データ：ブラウザに保存した編集内容は破棄されます（念のため db_backup に退避します）<br>・ブラウザのデータ：今の編集内容を使い続けます</p><p><button class="btn" id="useBase">新しい基本データを使う</button> <button class="btn" id="useLocal">ブラウザのデータを使う</button></p>';
+ $('#useBase').onclick=()=>{try{ls('db_backup',localStorage.getItem('db')||'')}catch{}load(o);ls('baseHash',h);sv();all();$('#dlg').close()};
+ $('#useLocal').onclick=()=>{ls('baseHash',h);$('#dlg').close()};
+ if(!$('#dlg').open)$('#dlg').showModal()}
+function checkBase(force){return fetch('data/db.json',{cache:'no-store'}).then(r=>r.text()).then(t=>{const h=hs(t),o=JSON.parse(t);
+ if(!localStorage.getItem('db')){load(o);ls('baseHash',h);sv();all();return}
+ if(force||localStorage.getItem('baseHash')!==h)ask(o,h)}).catch(()=>{})}
 let db=null;try{db=JSON.parse(localStorage.getItem('db'))}catch{}
-if(db){[E,C,V,I]=[db.E||[],db.C||[],db.V||[],db.I||[]];all()}
-else fetch('data/db.json').then(r=>r.json()).then(o=>{[E,C,V]=[o.E||[],o.C||[],o.V||[]]}).catch(()=>{}).finally(all);
+if(db)load(db);
+all();checkBase();
