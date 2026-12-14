@@ -33,8 +33,11 @@
 <div id="ilist"></div>
 </section>
 <section id="out" hidden>
-<p>Claudeに貼る用のテキストと、データのバックアップ／移行用JSONです（データはこのブラウザに保存されます）。</p>
+<p>Claudeに貼る用のテキストを、範囲を選んで作れます。条件を変えると下のテキストが自動で更新されるので、「コピー」で取り出してください。「JSON書き出し／読み込み」はバックアップ用です（データはこのブラウザに保存されます）。</p>
 <button id="showmd" class="btn">テキスト表示</button> <button id="showjs" class="btn">JSON書き出し</button> <button id="loadjs" class="btn">JSON読み込み</button> <button id="copy" class="btn">コピー</button> <button id="chk" class="btn">基本データを再確認</button>
+<div id="obar"><b>含める内容</b> <label><input type="checkbox" id="oE" checked>設定資料</label> <label><input type="checkbox" id="oC" checked>章</label> <label><input type="checkbox" id="oV" checked>年表</label> <label><input type="checkbox" id="oI" checked>採用アイデア</label>
+<select id="oc" title="設定資料の種類"></select><select id="ol" title="話数の範囲"></select><select id="op" title="公開範囲"><option value="all">未公開の設定も含める</option><option value="story">作中の描写のみ（ネタバレなし）</option></select></div>
+<p class="hint" id="ocnt"></p>
 <textarea id="md"></textarea>
 </section>
 </main>

@@ -68,3 +68,4 @@ details.g>summary{cursor:pointer;font-weight:800;color:var(--ac);padding:6px 0;b
 #tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#tbar #tq{flex:1;min-width:180px;width:auto}#tv{margin-top:4px;padding:6px 12px}
 .rn2{flex:none;min-width:2.2em;text-align:right;color:#888}.wh{flex:none!important;color:var(--ac)!important}
 .s-確定{color:#6fe3a3}.s-予定{color:#8fb4ff}.s-本編{color:#aaa}
+#obar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}#obar select{padding:8px}#obar label{cursor:pointer}

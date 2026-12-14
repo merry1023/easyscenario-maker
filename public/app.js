@@ -3,14 +3,14 @@ const CATS=['キャラ','世界観','舞台','設定','その他'],CF=['年齢',
 let gc='キャラ',tmode='list',E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
 try{I=JSON.parse(localStorage.getItem('ideas')||'[]')}catch{}
 const sv=()=>{try{localStorage.setItem('db',JSON.stringify({E,C,V,I}))}catch{}};
-const all=()=>{V.forEach((v,i)=>{if(v.r==null)v.r=i+1});wiki();chap();tl();ideas();ov()},done=()=>{sv();all();$('#dlg').close()};
+const all=()=>{V.forEach((v,i)=>{if(v.r==null)v.r=i+1});wiki();chap();tl();ideas();ov();md()},done=()=>{sv();all();$('#dlg').close()};
 const link=t=>t.split(/(\[\[.+?\]\])/).map(p=>{const m=p.match(/^\[\[(.+)\]\]$/);return m?(E.some(e=>e.name===m[1])?`<a href="#" data-e="${esc(m[1])}">${esc(m[1])}</a>`:esc(m[1])):esc(p)}).join('').replace(/\n/g,'<br>');
 function form(h,F,ok,del){OK=ok;DEL=del;const k=(F.find(f=>f.k==='cat')||{}).v;
  $('#dlgb').innerHTML=`<h2>${h}</h2>`+F.map(f=>`<label${f.c?' class="cf"':''}${f.c&&k!=='キャラ'?' hidden':''}>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.a?`<textarea name="${f.k}">${esc(f.v)}</textarea>`:`<input name="${f.k}" value="${esc(f.v)}">`}</label>`).join('')+`<p><button class="btn" id="ok">保存</button> ${del?'<button class="btn dn" id="del">削除</button>':''}</p>`;
  if(!$('#dlg').open)$('#dlg').showModal()}
 const data=()=>Object.fromEntries([...$('#dlgb').querySelectorAll('[name]')].map(e=>[e.name,e.value]));
 let stt='すべて',ch='すべて',tg='',so='登録順',dense=true,cur='';
-const st=e=>{const t=e.tags||[];for(const k of['未回収','回収済み','未確定'])if(t.includes(k))return k;if(t.includes('検討中')||/（検討中|【検討中/.test(e.text||''))return'検討中';return(e.text||'').includes('（設定')?'設定あり':'作中'},chs=e=>(e.tags||[]).filter(t=>/^(第.+話|閑話.*)$/.test(t)),wide=()=>matchMedia('(min-width:800px)').matches&&!$('#wiki').hidden;
+const st=e=>{const t=e.tags||[];for(const k of['未回収','回収済み','未確定'])if(t.includes(k))return k;if(t.includes('設定のみ'))return'設定あり';if(t.includes('検討中')||/（検討中|【検討中/.test(e.text||''))return'検討中';return(e.text||'').includes('（設定')?'設定あり':'作中'},chs=e=>(e.tags||[]).filter(t=>/^(第.+話|閑話.*)$/.test(t)),wide=()=>matchMedia('(min-width:800px)').matches&&!$('#wiki').hidden;
 function wiki(){const k=$('#q').value.toLowerCase();
  $('#cats').innerHTML=['すべて',...new Set(E.map(e=>e.cat))].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}${c==='すべて'?'':'('+E.filter(e=>e.cat===c).length+')'}</button>`).join('');
  const CH=[...new Set(E.flatMap(chs))];
@@ -45,8 +45,21 @@ function editV(i,at){const v=V[i]||{r:at||1};
  form(V[i]?'イベントを編集':'イベントを追加',[{k:'r',l:'行番号',v:v.r},{k:'when',l:'時期・日付（自由記入）',v:v.when},{k:'title',l:'タイトル',v:v.title},{k:'text',l:'内容（[[名前]]でリンク）',a:1,v:v.text}],
  d=>{if(!d.title.trim())return;const o={r:Math.max(1,Math.floor(+d.r)||1),when:d.when,title:d.title,text:d.text};V[i]?V[i]=o:V.push(o);done()},V[i]&&(()=>{V.splice(i,1);done()}))}
 function ideas(){$('#ilist').innerHTML=I.map((i,n)=>`<div class="idea"><small>${esc(i.k)}</small><span>${esc(i.t)}</span><select data-s="${n}">${['検討中','採用','保留','ボツ'].map(s=>`<option${s===i.s?' selected':''}>${s}</option>`).join('')}</select><button class="btn" data-d="${n}">削除</button></div>`).join('')||'<p>まだありません</p>';md()}
-function md(){const f=e=>Object.entries(e.f||{}).filter(([,v])=>v).map(([k,v])=>`- ${k}: ${v}\n`).join('');
- $('#md').value='# 設定資料\n'+E.map(e=>`## ${e.name}（${e.cat}）\n${f(e)}${e.text||''}${e.past?'\n過去設定: '+e.past:''}`).join('\n\n')+'\n\n# 章\n'+C.map(c=>`## 第${c.no}話 ${c.title||''}［${c.status}］\n${c.summary||''}${(c.endings||[]).map(x=>'\n- '+x).join('')}`).join('\n\n')+'\n\n# 年表\n'+[...V].sort((a,b)=>a.r-b.r).map(v=>`行${v.r} ${v.when||''} ${v.title}: ${v.text||''}`).join('\n')+'\n\n# 採用アイデア\n'+I.filter(i=>i.s==='採用').map(i=>`- (${i.k}) ${i.t}`).join('\n')}
+const KN='一二三四五六七八九十',epn=s=>{const m=(s||'').match(/第([一二三四五六七八九十])話/);return m?KN.indexOf(m[1])+1:0},cut=t=>(t||'').replace(/\s*[（【](設定|検討中)[\s\S]*$/,'');
+function md(){const g=i=>$('#'+i),keep=[g('oc').value,g('ol').value];
+ g('oc').innerHTML='<option value="">すべての種類</option>'+[...new Set(E.map(e=>e.cat))].map(c=>`<option>${esc(c)}</option>`).join('');g('ol').innerHTML='<option value="0">すべての話</option>'+C.map(c=>`<option value="${c.no}">第${c.no}話まで</option>`).join('');g('oc').value=keep[0]||'';g('ol').value=keep[1]||'0';
+ const F=g('op').value==='story',lim=+g('ol').value,cc=g('oc').value,tag=(e,t)=>(e.tags||[]).includes(t),
+  f=e=>Object.entries(e.f||{}).filter(([,v])=>v).map(([k,v])=>`- ${k}: ${v}\n`).join(''),
+  El=g('oE').checked?E.filter(e=>(!cc||e.cat===cc)&&(!F||!(tag(e,'設定のみ')||tag(e,'検討中')))&&!(lim&&chs(e).length&&chs(e).every(x=>epn(x)>lim))):[],
+  Cl=g('oC').checked?C.filter(c=>!lim||c.no<=lim):[],
+  Vl=g('oV').checked?[...V].filter(v=>(!F||vs(v)==='本編')&&!(lim&&epn(v.when)>lim)).sort((a,b)=>a.r-b.r):[],
+  Il=g('oI').checked&&!F?I.filter(i=>i.s==='採用'):[],
+  ps=[F?'【作中で描写された範囲の資料です。未公開の設定・検討中の案は含みません】':'【未公開の設定・検討中の案を含みます】'];
+ if(El.length)ps.push('# 設定資料\n'+El.map(e=>`## ${e.name}（${e.cat}）\n${f(e)}${F?cut(e.text):e.text||''}${e.past&&!(F&&/（設定/.test(e.text))?'\n過去設定: '+(F?cut(e.past):e.past):''}`).join('\n\n'));
+ if(Cl.length)ps.push('# 章\n'+Cl.map(c=>`## 第${c.no}話 ${c.title||''}［${c.status}］\n${F?cut(c.summary):c.summary||''}${(c.endings||[]).map(x=>'\n- '+x).join('')}`).join('\n\n'));
+ if(Vl.length)ps.push('# 年表\n'+Vl.map(v=>`行${v.r} ${v.when||''} ${v.title}: ${F?cut(v.text):v.text||''}`).join('\n'));
+ if(Il.length)ps.push('# 採用アイデア\n'+Il.map(i=>`- (${i.k}) ${i.t}`).join('\n'));
+ g('md').value=ps.join('\n\n');g('ocnt').textContent=`約${g('md').value.length.toLocaleString()}字（設定${El.length}件・章${Cl.length}件・年表${Vl.length}件・アイデア${Il.length}件）`}
 document.addEventListener('click',ev=>{const t=ev.target,q=s=>t.closest(s),a=q('[data-e]'),c=q('[data-c]'),d=q('[data-d]'),g=q('[data-g]'),v=q('[data-v]'),h=q('[data-h]'),x=q('[data-x]'),ri=q('[data-ri]'),rd=q('[data-rd]'),n=q('#nav button');
  if(a){ev.preventDefault();show(a.dataset.e)}
  else if(x)editE(x.dataset.x);
@@ -132,3 +145,5 @@ document.addEventListener('click',ev=>{const t=ev.target;
  if(t.id==='tv'){tmode=tmode==='list'?'graph':'list';tl()}
  else if(t.id==='newV')editV(undefined,Math.max(0,...V.map(v=>v.r))+1)});
 ['tq','tg','ts'].forEach(i=>$('#'+i).addEventListener('input',tl));tl();
+
+$('#obar').addEventListener('change',md);
