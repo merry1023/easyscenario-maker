@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATS=['キャラ','世界観','舞台','設定','その他'],CF=['年齢','性格','一人称','口調','外見'];
-let gc='キャラ',tmode='list',E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
+let gc='キャラ',tmode='list',PR=(()=>{try{return JSON.parse(localStorage.getItem('presets'))||[]}catch{return[]}})(),E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
 try{I=JSON.parse(localStorage.getItem('ideas')||'[]')}catch{}
 const sv=()=>{try{localStorage.setItem('db',JSON.stringify({E,C,V,I}))}catch{}};
 const all=()=>{V.forEach((v,i)=>{if(v.r==null)v.r=i+1});wiki();chap();tl();ideas();ov();md()},done=()=>{sv();all();$('#dlg').close()};
@@ -23,6 +23,7 @@ function wiki(){const k=$('#q').value.toLowerCase();
  const gs=[...new Set(L.map(e=>e.cat))];
  $('#wcount').innerHTML=`${L.length}件 / 全${E.length}件${tg?` ・タグ <button class="btn" data-rm="1">#${esc(tg)} ✕</button>`:''}`;
  $('#list').innerHTML=L.length?gs.map(g=>{const m=L.filter(e=>e.cat===g);return`<details class="g" open><summary>${esc(g)}（${m.length}）</summary>${dense?m.map(item).join(''):'<div class="grid">'+m.map(item).join('')+'</div>'}</details>`}).join(''):'<p>該当なし。条件をゆるめてください。</p>';
+ $('#pr').innerHTML='<option value="">保存した条件…</option>'+allP().map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('');
  $('#vt').textContent=dense?'カード表示にする':'一覧表示にする';
  if(cur&&E.some(e=>e.name===cur)&&wide())show(cur);else if(!E.some(e=>e.name===cur)){cur='';$('#pane').innerHTML='<p class="hint">左の一覧から項目を選ぶと、ここに詳細が出ます。</p>'}}
 function show(n){const e=E.find(x=>x.name===n);if(!e)return;const b=E.filter(x=>x!==e&&(x.text||'').includes(`[[${n}]]`));
@@ -122,6 +123,7 @@ function ov(){const cs=[...new Set(E.map(e=>e.cat))],ss=['作中','設定あり'
  N.forEach(e=>lk(e).filter(n=>ns.has(n)).forEach(n=>{const k=[e.name,n].sort().join('|');if(seen.has(k))return;seen.add(k);const a=pos[e.name],b=pos[n];ln+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}));
  const nd=N.map(e=>{const[x,y,c]=pos[e.name],d=lk(e).filter(n=>ns.has(n)).length+N.filter(o=>lk(o).includes(e.name)).length;return`<g data-go="${esc(e.name)}"><circle cx="${x}" cy="${y}" r="${5+Math.min(d,8)}"/><text x="${x+(R+0>0?(c>.15?14:c<-.15?-14:0):0)+Math.min(d,8)*(c>.15?1:c<-.15?-1:0)}" y="${y+(Math.abs(c)<=.15?(y<cy?-14:22):4)}" text-anchor="${c>.15?'start':c<-.15?'end':'middle'}">${esc(e.name)}</text></g>`}).join('');
  $('#ovb').innerHTML=`<h3>種類ごとの件数</h3><div class="stats">${cs.map(c=>`<div class="stat" data-oc="${esc(c)}"><b>${E.filter(e=>e.cat===c).length}</b>${esc(c)}</div>`).join('')}</div>
+<h3>よく使う条件</h3><div class="stats">${allP().map((p,i)=>`<div class="stat" data-op="${i}">${esc(p.n)}</div>`).join('')}</div>
 <h3>状態ごとの件数</h3><div class="stats">${ss.map(x=>`<div class="stat s-${x}" data-os="${x}"><b>${E.filter(e=>st(e)===x).length}</b>${x}</div>`).join('')}</div>
 <div class="cols"><div><h3>未回収の伏線（${un.length}）</h3>${un.map(e=>row(e,`<small>${esc((e.text||'').replace(/\[\[|\]\]/g,'').slice(0,30))}</small>`)).join('')||'<p class="hint">なし</p>'}</div>
 <div><h3>つながりの多い項目 TOP10</h3>${top.map(e=>row(e,`<small>${deg[e.name]||0}件とリンク</small>`)).join('')}</div></div>
@@ -147,3 +149,14 @@ document.addEventListener('click',ev=>{const t=ev.target;
 ['tq','tg','ts'].forEach(i=>$('#'+i).addEventListener('input',tl));tl();
 
 $('#obar').addEventListener('change',md);
+
+function allP(){return[{n:'未回収の伏線',stt:'未回収'},{n:'検討中の案',stt:'検討中'},{n:'未公開の設定を含む項目',stt:'設定あり'},...PR]}
+function applyP(i){const p=allP()[i];if(!p)return;cat=p.cat||'すべて';stt=p.stt||'すべて';ch=p.ch||'すべて';tg=p.tg||'';so=p.so||'登録順';$('#q').value=p.k||'';$('#fo').value=so;wiki()}
+function savDlg(){const d=[cat!=='すべて'&&'種類:'+cat,stt!=='すべて'&&'状態:'+stt,ch!=='すべて'&&'話:'+ch,tg&&'タグ:#'+tg,$('#q').value&&'検索:「'+$('#q').value+'」',so!=='登録順'&&'並び:'+so].filter(Boolean);
+ $('#dlgb').innerHTML=`<h2>今の条件を保存</h2><p class="hint">${d.length?esc(d.join(' ／ ')):'条件が何も選ばれていません（すべて表示）'}</p><input id="pn" placeholder="条件の名前（例：第一章の伏線）"><p><button class="btn" id="psok">保存</button> <button class="btn" id="pcl">閉じる</button></p>`+(PR.length?'<h3>保存済みの条件</h3>'+PR.map((p,i)=>`<div class="wr"><b>${esc(p.n)}</b><button class="btn" data-pd="${i}">削除</button></div>`).join(''):'');if(!$('#dlg').open)$('#dlg').showModal()}
+document.addEventListener('click',ev=>{const t=ev.target,o=t.closest('[data-op]'),x=t.closest('[data-pd]');
+ if(t.id==='prs')savDlg();else if(t.id==='pcl')$('#dlg').close();
+ else if(t.id==='psok'){const n=$('#pn').value.trim();if(!n)return;PR=PR.filter(p=>p.n!==n);PR.push({n,cat,stt,ch,tg,so,k:$('#q').value});ls('presets',JSON.stringify(PR));$('#dlg').close();wiki();ov()}
+ else if(x){PR.splice(+x.dataset.pd,1);ls('presets',JSON.stringify(PR));savDlg();wiki();ov()}
+ else if(o){document.querySelector('#nav button[data-t=wiki]').click();applyP(+o.dataset.op)}});
+document.addEventListener('change',ev=>{if(ev.target.id==='pr'&&ev.target.value!=='')applyP(+ev.target.value)});
