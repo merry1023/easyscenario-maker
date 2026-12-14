@@ -12,6 +12,7 @@
 <button data-t="ov" class="on">概要</button>
 <button data-t="wiki">設定資料</button>
 <button data-t="chap">章・シナリオ</button>
+<button data-t="sv">シナリオ閲覧</button>
 <button data-t="tm">年表</button>
 <button data-t="idea">アイデア箱</button>
 <button data-t="out">Claude用出力</button>
@@ -24,7 +25,10 @@
 <div id="cats" class="chips"></div><div id="wcount"></div>
 <div id="wmain"><div id="list"></div><aside id="pane"><p class="hint">左の一覧から項目を選ぶと、ここに詳細が出ます。</p></aside></div>
 </section>
-<section id="chap" hidden><button id="newC" class="btn">＋ 章を追加</button><div id="chlist" class="grid"></div></section>
+<section id="chap" hidden><button id="newC" class="btn">＋ 章を追加</button> <span class="hint">話の一覧は左右にスクロールできます</span><div id="chlist" class="grid"></div></section>
+<section id="sv" hidden><p class="hint">ゲームのシナリオエディタ（データ管理）で「シナリオ文章のみ mdファイルで出力」したファイルを読み込むと、ここで読めます。読み込んだ内容はこのブラウザに保存されます。</p>
+<div id="svbar"><label class="btn">mdファイルを読み込む<input type="file" id="svf" accept=".md,.txt,text/markdown,text/plain" hidden></label><input id="svq" type="search" placeholder="全話から検索"><label><input type="checkbox" id="svd" checked>演出・処理ブロックを表示</label></div><p class="hint" id="svi"></p>
+<div id="svm"><nav id="svt"></nav><div id="svc"></div></div></section>
 <section id="tm" hidden><p class="hint" id="tmh"></p>
 <div id="tbar"><button id="newV" class="btn">＋ イベントを追加</button><input id="tq" type="search" placeholder="年表を検索"><select id="tg" title="時代"><option>すべて</option><option>過去</option><option>本編</option><option>今後</option></select><select id="ts" title="状態"><option>すべて</option><option>確定</option><option>予定</option><option>検討中</option><option>本編</option></select></div>
 <button id="tv" class="btn"></button><div id="tlist"></div></section>

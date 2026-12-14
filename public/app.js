@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CATS=['キャラ','世界観','舞台','設定','その他'],CF=['年齢','性格','一人称','口調','外見'];
-let gc='キャラ',tmode='list',PR=(()=>{try{return JSON.parse(localStorage.getItem('presets'))||[]}catch{return[]}})(),E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
+let gc='キャラ',tmode='list',SV=null,svc=-1,PR=(()=>{try{return JSON.parse(localStorage.getItem('presets'))||[]}catch{return[]}})(),E=[],C=[],V=[],I=[],cat='すべて',OK,DEL,R=60;
 try{I=JSON.parse(localStorage.getItem('ideas')||'[]')}catch{}
 const sv=()=>{try{localStorage.setItem('db',JSON.stringify({E,C,V,I}))}catch{}};
 const all=()=>{V.forEach((v,i)=>{if(v.r==null)v.r=i+1});wiki();chap();tl();ideas();ov();md()},done=()=>{sv();all();$('#dlg').close()};
@@ -71,7 +71,7 @@ document.addEventListener('click',ev=>{const t=ev.target,q=s=>t.closest(s),a=q('
  else if(g)editV(undefined,+g.dataset.g);
  else if(h)editC(+h.dataset.h);
  else if(d){I.splice(+d.dataset.d,1);sv();ideas()}
- else if(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===n));['ov','wiki','chap','tm','idea','out'].forEach(s=>$('#'+s).hidden=s!==n.dataset.t)}
+ else if(n){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===n));['ov','wiki','chap','sv','tm','idea','out'].forEach(s=>$('#'+s).hidden=s!==n.dataset.t)}
  else switch(t.id){
   case'close':$('#dlg').close();break;
   case'ok':OK(data());break;
@@ -163,3 +163,37 @@ document.addEventListener('click',ev=>{const t=ev.target,o=t.closest('[data-op]'
  else if(x){PR.splice(+x.dataset.pd,1);ls('presets',JSON.stringify(PR));savDlg();wiki();ov()}
  else if(o){document.querySelector('#nav button[data-t=wiki]').click();applyP(+o.dataset.op)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='pr'&&ev.target.value!=='')applyP(+ev.target.value)});
+
+function svParse(txt){const arcs=[],chs=[];let arc='',c=null;
+ txt.split(/\r?\n/).forEach(l=>{if(/^# /.test(l)){arc=l.slice(2).trim();arcs.push(arc)}else if(/^## /.test(l)){c={title:l.slice(3).trim(),arc,lines:[]};chs.push(c)}else if(c)c.lines.push(l)});
+ chs.forEach(c=>{const st=[{nodes:[]}],cur=()=>st[st.length-1].nodes;let last=null,bl=0,m;c.nodes=st[0].nodes;
+  c.lines.forEach(l=>{
+   if(m=l.match(/^\[(\d+)\] if\((.*)\)\{$/)){const b={t:'if',n:m[1],br:[{c:m[2],nodes:[]}]};cur().push(b);st.push({b,nodes:b.br[0].nodes});last=null}
+   else if(m=l.match(/^\}elif\((.*)\)\{$/)){const t=st[st.length-1];if(t.b){t.nodes=[];t.b.br.push({c:m[1],nodes:t.nodes})}last=null}
+   else if(l==='}else{'){const t=st[st.length-1];if(t.b){t.nodes=[];t.b.br.push({c:'それ以外',nodes:t.nodes})}last=null}
+   else if(l==='}'){if(st.length>1)st.pop();last=null}
+   else if(m=l.match(/^\[(\d+)\] ([\s\S]*)$/)){last={t:'b',n:m[1],x:m[2]};cur().push(last);bl=0}
+   else if(l.trim()==='')bl++;
+   else if(last){last.x+='\n'.repeat(bl+1)+l;bl=0}});delete c.lines});
+ return{arcs,chs}}
+function svWalk(ns,f){ns.forEach(n=>n.t==='b'?f(n):n.br.forEach(b=>svWalk(b.nodes,f)))}
+const svJ=x=>x.replace(/→\[(\d+)\]/g,(a,k)=>`<a href="#" data-jmp="${+k}">${a}</a>`);
+function svNodes(ns,ci){return ns.map(n=>{if(n.t==='b'){const x=n.x,id=`b-${ci}-${+n.n}`,nm=`<i class="svn">${n.n}</i>`,m=x.match(/^([^:\n]{1,24}):｢ ([\s\S]*)｣$/);
+  if(m){const h=Math.abs([...m[1]].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%360;return`<div class="svb sd" id="${id}">${nm}<b style="color:hsl(${h} 75% 72%)">${esc(m[1])}</b><span>${svJ(esc(m[2]))}</span></div>`}
+  return x.startsWith('〈')?`<div class="svb sx${x.startsWith('〈テロップ〉')?' tel':''}" id="${id}">${nm}${svJ(esc(x))}</div>`:`<div class="svb sn" id="${id}">${nm}<span>${svJ(esc(x))}</span></div>`}
+  return`<details class="svif" open id="b-${ci}-${+n.n}"><summary><i class="svn">${n.n}</i>分岐（${n.br.length}）</summary>${n.br.map(b=>`<div class="svbr"><div class="svcd">${esc(b.c)}</div>${svNodes(b.nodes,ci)}</div>`).join('')}</details>`}).join('')}
+function svToc(hits){const q=$('#svq').value.trim();
+ if(q){$('#svt').innerHTML=`<p class="hint">「${esc(q)}」の検索結果：${hits.length}件${hits.length>200?'（先頭200件）':''}</p>`+hits.slice(0,200).map(h=>`<div class="wr" data-sh="${h.ci}|${+h.n}"><small class="wh">${esc(SV.chs[h.ci].title.slice(0,10))}</small><small>${esc(h.x.replace(/\s+/g,' ').slice(0,40))}</small></div>`).join('');return}
+ let last=null;$('#svt').innerHTML=SV.chs.map((c,i)=>(c.arc!==last?(last=c.arc,`<h4>${esc(c.arc||'（章の区分なし）')}</h4>`):'')+`<div class="wr${i===svc?' sel':''}" data-sc="${i}"><b>${esc(c.title)}</b></div>`).join('')}
+function svOpen(ci,num){svc=ci;$('#svc').innerHTML=`<h2>${esc(SV.chs[ci].title)}</h2>`+svNodes(SV.chs[ci].nodes,ci);$('#svc').classList.toggle('nox',!$('#svd').checked);svToc(svHits());
+ if(num){svGo(num)}else $('#svc').scrollTop=0}
+function svGo(num){let el=document.getElementById(`b-${svc}-${num}`);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}
+function svHits(){const q=$('#svq').value.trim().toLowerCase(),r=[];if(!q||!SV)return r;SV.chs.forEach((c,ci)=>svWalk(c.nodes,n=>{if(n.x.toLowerCase().includes(q))r.push({ci,n:n.n,x:n.x})}));return r}
+function svLoad(txt,save){const o=svParse(txt);if(!o.chs.length){$('#svi').textContent='話が見つかりませんでした。シナリオエディタの「シナリオ文章のみ mdファイルで出力」で書き出したファイルを選んでください。';return}
+ SV=o;if(save)ls('svmd',txt);let n=0;o.chs.forEach(c=>svWalk(c.nodes,()=>n++));$('#svi').textContent=`${o.chs.length}話・${n.toLocaleString()}ブロックを読み込みました`;svOpen(0)}
+document.addEventListener('click',ev=>{const t=ev.target,a=t.closest('[data-sc]'),h=t.closest('[data-sh]'),j=t.closest('[data-jmp]');
+ if(a)svOpen(+a.dataset.sc);else if(h){const[c,n]=h.dataset.sh.split('|');svOpen(+c,+n)}else if(j){ev.preventDefault();svGo(+j.dataset.jmp)}});
+$('#svf').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(x=>svLoad(x,true))});
+$('#svd').addEventListener('change',e=>$('#svc').classList.toggle('nox',!e.target.checked));
+$('#svq').addEventListener('input',()=>{if(SV)svToc(svHits())});
+try{const x=localStorage.getItem('svmd');if(x)svLoad(x,false)}catch{}
