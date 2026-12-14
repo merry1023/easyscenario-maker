@@ -80,8 +80,8 @@ document.addEventListener('click',ev=>{const t=ev.target,q=s=>t.closest(s),a=q('
   case'newC':editC();break;
   case'add':{const v=$('#it').value.trim();if(v){I.unshift({t:v,k:$('#ik').value,s:'検討中'});$('#it').value='';sv();ideas()}break}
   case'showmd':md();break;
-  case'showjs':$('#md').value=JSON.stringify({E,C,V,I},null,1);break;
-  case'loadjs':try{const o=JSON.parse($('#md').value);[E,C,V,I]=[o.E||[],o.C||[],o.V||[],o.I||[]];sv();all()}catch{t.textContent='読み込み失敗'}break;
+  case'showjs':$('#md').value=JSON.stringify({E,C,V,I,P:PR},null,1);break;
+  case'loadjs':try{const o=JSON.parse($('#md').value);[E,C,V,I]=[o.E||[],o.C||[],o.V||[],o.I||[]];if(Array.isArray(o.P)){PR=o.P;ls('presets',JSON.stringify(PR))}sv();all()}catch{t.textContent='読み込み失敗'}break;
   case'chk':checkBase(true);break;
   case'copy':navigator.clipboard.writeText($('#md').value).then(()=>t.textContent='コピーしました').catch(()=>$('#md').select())}});
 document.addEventListener('change',ev=>{const e=ev.target,s=e.dataset.s;
@@ -118,7 +118,10 @@ function ov(){const cs=[...new Set(E.map(e=>e.cat))],ss=['作中','設定あり'
  const row=(e,x)=>`<div class="wr" data-go="${esc(e.name)}"><b>${esc(e.name)}</b>${x}</div>`,
   un=E.filter(e=>st(e)==='未回収'),top=[...E].sort((a,b)=>(deg[b.name]||0)-(deg[a.name]||0)).slice(0,10);
  const N=E.filter(e=>e.cat===gc),ns=new Set(N.map(e=>e.name)),pos={},W=900,H=560,cx=450,cy=280,R=200;
- N.forEach((e,i)=>{const a=i/N.length*2*Math.PI-Math.PI/2;pos[e.name]=[cx+R*Math.cos(a),cy+R*Math.sin(a),Math.cos(a)]});
+ const adj={};N.forEach(e=>{adj[e.name]=adj[e.name]||new Set();lk(e).filter(n=>ns.has(n)).forEach(n=>{adj[e.name].add(n);(adj[n]=adj[n]||new Set()).add(e.name)})});
+ const dg=n=>adj[n].size,ord=[],vis=new Set();
+ [...N].sort((a,b)=>dg(b.name)-dg(a.name)).forEach(e=>{if(vis.has(e.name))return;const q=[e.name];vis.add(e.name);while(q.length){const n=q.shift();ord.push(n);[...adj[n]].filter(m=>!vis.has(m)).sort((a,b)=>dg(b)-dg(a)).forEach(m=>{vis.add(m);q.push(m)})}});
+ ord.forEach((n,i)=>{const a=i/ord.length*2*Math.PI-Math.PI/2;pos[n]=[cx+R*Math.cos(a),cy+R*Math.sin(a),Math.cos(a)]});
  const seen=new Set();let ln='';
  N.forEach(e=>lk(e).filter(n=>ns.has(n)).forEach(n=>{const k=[e.name,n].sort().join('|');if(seen.has(k))return;seen.add(k);const a=pos[e.name],b=pos[n];ln+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}));
  const nd=N.map(e=>{const[x,y,c]=pos[e.name],d=lk(e).filter(n=>ns.has(n)).length+N.filter(o=>lk(o).includes(e.name)).length;return`<g data-go="${esc(e.name)}"><circle cx="${x}" cy="${y}" r="${5+Math.min(d,8)}"/><text x="${x+(R+0>0?(c>.15?14:c<-.15?-14:0):0)+Math.min(d,8)*(c>.15?1:c<-.15?-1:0)}" y="${y+(Math.abs(c)<=.15?(y<cy?-14:22):4)}" text-anchor="${c>.15?'start':c<-.15?'end':'middle'}">${esc(e.name)}</text></g>`}).join('');
