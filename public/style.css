@@ -78,3 +78,4 @@ details.g>summary{cursor:pointer;font-weight:800;color:var(--ac);padding:6px 0;b
 .svif{border-left:3px solid var(--ac);margin:8px 0;padding-left:10px}.svif>summary{cursor:pointer;color:var(--ac);font-size:13px}.svbr{margin:6px 0;padding-left:6px;border-left:1px dashed #666}.svcd{font-size:12px;color:#ffc64a;padding:2px 4px}
 .flash{background:#ffd54a44}#svc a{color:var(--ac)}
 #chlist{scroll-snap-type:none;scroll-behavior:auto}
+#svt{display:block;background:none;padding:0 6px 0 0}#svt .wr{display:flex;white-space:normal}#svt .wr b{white-space:normal}
