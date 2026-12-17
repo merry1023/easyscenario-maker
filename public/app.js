@@ -202,3 +202,8 @@ $('#svf').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().
 $('#svd').addEventListener('change',e=>$('#svc').classList.toggle('nox',!e.target.checked));
 $('#svq').addEventListener('input',()=>{if(SV)svToc(svHits())});
 try{const x=localStorage.getItem('svmd');if(x)svLoad(x,false)}catch{}
+
+$('#chlist').addEventListener('wheel',e=>{const el=e.currentTarget,d=e.deltaY*(e.deltaMode===1?40:1);
+ if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||el.scrollWidth<=el.clientWidth)return;
+ const max=el.scrollWidth-el.clientWidth;if((d<0&&el.scrollLeft<=0)||(d>0&&el.scrollLeft>=max-1))return;
+ e.preventDefault();el.scrollLeft+=d},{passive:false});
