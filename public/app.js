@@ -94,13 +94,18 @@ document.addEventListener('dragover',ev=>{const g=ev.target.closest&&ev.target.c
 document.addEventListener('drop',ev=>{const g=ev.target.closest&&ev.target.closest('[data-g]'),i=ev.dataTransfer.getData('text/plain');if(g&&V[i]){ev.preventDefault();V[+i].r=+g.dataset.g;sv();tl()}});
 document.addEventListener('dragend',()=>document.querySelectorAll('.over').forEach(x=>x.classList.remove('over')));
 const ls=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},hs=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)},load=o=>{[E,C,V,I]=[o.E||[],o.C||[],o.V||[],o.I||[]]};
-function ask(o,h){$('#dlgb').innerHTML='<h2>基本データが更新されています</h2><p>大元のデータ（data/db.json）が変更されています。どちらを使いますか？</p><p>・新しい基本データ：ブラウザに保存した編集内容は破棄されます（念のため db_backup に退避します）<br>・ブラウザのデータ：今の編集内容を使い続けます</p><p><button class="btn" id="useBase">新しい基本データを使う</button> <button class="btn" id="useLocal">ブラウザのデータを使う</button></p>';
- $('#useBase').onclick=()=>{try{ls('db_backup',localStorage.getItem('db')||'')}catch{}load(o);ls('baseHash',h);sv();all();$('#dlg').close()};
- $('#useLocal').onclick=()=>{ls('baseHash',h);$('#dlg').close()};
+function askAll(items){$('#dlgb').innerHTML='<h2>基本データが更新されています</h2><p class="hint">大元のデータが変更されています。種類ごとに、どちらを使うか選んでください（初期値はブラウザのデータを残す設定です）。</p>'+items.map((it,i)=>`<fieldset><legend><b>${it.l}</b></legend><p class="hint">${it.d}</p><label><input type="radio" name="bs${i}" value="b">新しい基本データを使う</label><br><label><input type="radio" name="bs${i}" value="l" checked>ブラウザのデータを使う</label></fieldset>`).join('')+'<p><button class="btn" id="bsok">決定</button></p>';
+ $('#bsok').onclick=()=>{items.forEach((it,i)=>{document.querySelector(`input[name=bs${i}]:checked`).value==='b'?it.base():it.local()});$('#dlg').close()};
  if(!$('#dlg').open)$('#dlg').showModal()}
-function checkBase(force){return fetch('data/db.json',{cache:'no-store'}).then(r=>r.text()).then(t=>{const h=hs(t),o=JSON.parse(t);
- if(!localStorage.getItem('db')){load(o);ls('baseHash',h);sv();all();return}
- if(force||localStorage.getItem('baseHash')!==h)ask(o,h)}).catch(()=>{})}
+function checkBase(force){const g=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);
+ return Promise.all([g('data/db.json'),g('data/scenario_text.md')]).then(([dt,mt])=>{const items=[];
+  if(dt){let o;try{o=JSON.parse(dt)}catch{}const h=hs(dt);
+   if(o){if(!localStorage.getItem('db')){load(o);ls('baseHash',h);sv();all()}
+   else if(force||localStorage.getItem('baseHash')!==h)items.push({l:'設定資料（章・年表・アイデア箱を含む）',d:'「新しい基本データを使う」を選ぶと、ブラウザに保存した設定資料の編集内容は破棄されます（念のため db_backup に退避します）。',base(){try{ls('db_backup',localStorage.getItem('db')||'')}catch{}load(o);ls('baseHash',h);sv();all()},local(){ls('baseHash',h)}})}}
+  if(mt){const h=hs(mt);
+   if(!localStorage.getItem('svmd')){svLoad(mt,true);ls('svBaseHash',h)}
+   else if(force||localStorage.getItem('svBaseHash')!==h)items.push({l:'シナリオ（mdファイル）',d:'「新しい基本データを使う」を選ぶと、ブラウザに読み込んだシナリオmdは置き換わります（念のため svmd_backup に退避します）。',base(){ls('svmd_backup',localStorage.getItem('svmd')||'');svLoad(mt,true);ls('svBaseHash',h)},local(){ls('svBaseHash',h)}})}
+  if(items.length)askAll(items)})}
 let db=null;try{db=JSON.parse(localStorage.getItem('db'))}catch{}
 if(db)load(db);
 all();checkBase();
